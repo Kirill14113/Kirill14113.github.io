@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuorixGames — мобильные и браузерные игры</title>
+<meta name="description" content="QuorixGames — соло-разработчик мобильных и браузерных игр на Godot. Четыре выпущенные игры, контакты и политика конфиденциальности.">
+<link rel="icon" type="image/svg+xml" href="assets/dev_mark.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0b0c10; --bg-2:#11131a; --card:#151824; --line:#232735;
+    --text:#eceef4; --muted:#8b91a3;
+    --accent:#f2b23e; --accent-2:#ff7a59;
+    --radius:18px; --max:1120px;
+    --disp:"Unbounded",system-ui,sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--text);font-family:"Inter",system-ui,sans-serif;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  ::selection{background:var(--accent);color:#14110a}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:var(--max);margin:0 auto;padding:0 28px}
+  img{display:block;max-width:100%}
+
+  .glow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .glow i{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5}
+  .glow i:nth-child(1){width:520px;height:520px;background:radial-gradient(circle,#f2b23e33,transparent 70%);top:-160px;left:-120px;animation:drift 16s ease-in-out infinite alternate}
+  .glow i:nth-child(2){width:460px;height:460px;background:radial-gradient(circle,#ff7a5926,transparent 70%);bottom:-140px;right:-100px;animation:drift 20s ease-in-out infinite alternate-reverse}
+  @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(60px,40px) scale(1.15)}}
+  main,header,footer{position:relative;z-index:1}
+
+  header{position:sticky;top:0;z-index:40;background:rgba(11,12,16,.82);background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
+  .logo{display:flex;align-items:center}
+  .logo img{height:30px;width:auto}
+  nav{display:flex;gap:26px}
+  nav a{font-size:14px;color:var(--muted);transition:color .2s}
+  nav a:hover{color:var(--text)}
+  .bar-right{display:flex;align-items:center;gap:12px}
+  .lang{font-size:13px;font-weight:700;letter-spacing:.04em;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--text);cursor:pointer;transition:all .2s}
+  .lang:hover{border-color:var(--accent);color:var(--accent)}
+  .burger{display:none;flex-direction:column;justify-content:center;gap:5px;width:40px;height:40px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer}
+  .burger span{display:block;height:2px;border-radius:2px;background:var(--text);transition:transform .2s,opacity .2s}
+  body.menu-open .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+  body.menu-open .burger span:nth-child(2){opacity:0}
+  body.menu-open .burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+
+  .hero{display:flex;flex-direction:column;padding:64px 0 0}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);border:1px solid var(--line);padding:7px 14px;border-radius:999px;width:fit-content;margin-bottom:30px}
+  .eyebrow .pulse{width:7px;height:7px;border-radius:50%;background:var(--accent);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 0 0 #f2b23e66}50%{box-shadow:0 0 0 6px #f2b23e00}}
+  h1{font-family:var(--disp);font-weight:700;font-size:clamp(32px,5.2vw,58px);line-height:1.12;letter-spacing:-.01em;max-width:18ch}
+  h1 .grad{background:linear-gradient(90deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin-top:26px;max-width:56ch;color:var(--muted);font-size:17px}
+  .actions{margin-top:38px;display:flex;gap:14px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:9px;font-weight:600;font-size:15px;padding:13px 24px;border-radius:999px;transition:all .2s}
+  .btn.primary{background:var(--accent);color:#14110a}
+  .btn.primary:hover{transform:translateY(-2px);box-shadow:0 10px 28px #f2b23e40}
+  .btn.ghost{border:1px solid var(--line);color:var(--text)}
+  .btn.ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+  /* seamless ticker */
+  .ticker{border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden;padding:16px 0;margin-top:56px}
+  .track{display:flex;width:max-content;animation:scroll 30s linear infinite}
+  .set{display:flex;align-items:center;flex:none}
+  .ti{display:flex;align-items:center;gap:44px;padding-right:44px;white-space:nowrap;font-family:var(--disp);font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.04em;flex:none}
+  .ti b{color:var(--text);font-weight:600}
+  .ti .star{color:var(--accent);font-style:normal}
+  @keyframes scroll{to{transform:translateX(-50%)}}
+
+  section{padding:64px 0}
+  .sec-tag{font-family:var(--disp);font-size:21.6px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:20px}
+  .sub{color:var(--muted);max-width:60ch;margin-bottom:48px}
+
+  .about{display:grid;grid-template-columns:1.2fr 1fr;gap:56px;align-items:center}
+  .about p{color:var(--muted);font-size:16.5px}
+  .about p + p{margin-top:16px}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .stat .n{font-family:var(--disp);font-size:30px;font-weight:700;color:var(--accent)}
+  .stat .l{font-size:13.5px;color:var(--muted);margin-top:2px}
+
+  .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .3s,border-color .3s,box-shadow .3s;display:flex;flex-direction:column}
+  .card:hover{transform:translateY(-6px);border-color:#3a3f52;box-shadow:0 20px 50px #00000060}
+  .poster{height:200px;position:relative;overflow:hidden}
+  .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+  .card:hover .poster img{transform:scale(1.06)}
+  .poster .tag{position:absolute;top:14px;left:14px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;background:#00000070;border:1px solid #ffffff26;color:#fff;padding:5px 11px;border-radius:999px;backdrop-filter:blur(4px)}
+  .card .body{padding:22px;display:flex;flex-direction:column;gap:10px;flex:1}
+  .card .body h3{font-family:var(--disp);font-size:19px;font-weight:600}
+  .card .body .meta{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .card .body p{font-size:14.5px;color:var(--muted);flex:1}
+  .links{display:flex;gap:10px;margin-top:6px;flex-wrap:wrap}
+  .chip{font-size:13px;font-weight:600;padding:8px 15px;border-radius:999px;border:1px solid var(--line);transition:all .2s;display:inline-flex;align-items:center;gap:7px}
+  .chip svg{width:13px;height:13px}
+  .chip:hover{border-color:var(--accent);color:var(--accent)}
+  .chip.fill{background:var(--accent);border-color:var(--accent);color:#14110a}
+  .chip.fill:hover{filter:brightness(1.08);color:#14110a}
+
+  .contact{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:56px;display:grid;grid-template-columns:1.2fr 1fr;gap:40px;align-items:start}
+  .contact .sub2{color:var(--muted);margin-bottom:22px}
+  .mailrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .mail{font-family:var(--disp);font-size:clamp(16px,2.2vw,22px);font-weight:600;color:var(--accent)}
+  .copy{font-size:14px;font-weight:700;padding:11px 18px;border-radius:12px;border:1px solid var(--line);background:var(--accent);color:#14110a;cursor:pointer;transition:transform .15s}
+  .copy:hover{transform:translateY(-2px)}
+  .socials{display:flex;flex-direction:column;gap:12px}
+  .soc{display:flex;align-items:center;gap:12px;padding:15px 18px;border:1px solid var(--line);border-radius:14px;font-size:14.5px;transition:all .2s}
+  .soc:hover{border-color:var(--accent);transform:translateX(4px)}
+  .soc .ic{width:20px;height:20px;flex:none}
+  .soc .arr{color:var(--muted);margin-left:auto;white-space:nowrap}
+  .soc .vk-txt{color:var(--muted)}
+  .soc:hover .vk-txt{color:var(--text)}
+
+  footer{border-top:1px solid var(--line);padding:34px 0}
+  footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+  footer .flogo{height:26px;width:auto;opacity:.9}
+  footer p{font-size:13.5px;color:var(--muted)}
+  footer button{background:none;border:none;color:var(--muted);font-size:13.5px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  footer button:hover{color:var(--text)}
+
+  .modal{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;padding:24px}
+  .modal.open{display:flex}
+  .modal .scrim{position:absolute;inset:0;background:#000000a8;backdrop-filter:blur(4px)}
+  .modal .panel{position:relative;background:var(--bg-2);border:1px solid var(--line);border-radius:20px;max-width:700px;width:100%;max-height:82vh;overflow:auto;padding:36px}
+  .modal .panel h3{font-family:var(--disp);font-size:22px;margin-bottom:14px}
+  .modal .panel h4{font-family:var(--disp);font-size:15px;margin:18px 0 6px;color:var(--accent)}
+  .modal .panel p,.modal .panel li{font-size:14.5px;color:var(--muted)}
+  .modal .panel ul{margin:6px 0 10px 20px}
+  .modal .close{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--text);font-size:18px;cursor:pointer}
+  .modal .close:hover{border-color:var(--accent);color:var(--accent)}
+
+  @media (max-width:900px){
+    .about{grid-template-columns:1fr;gap:32px}
+    .contact{grid-template-columns:minmax(0,1fr);gap:28px;padding:32px 28px}
+  }
+  @media (max-width:768px){
+    .sec-tag{font-size:18px}
+    section{padding:48px 0}
+    .wrap{padding:0 20px}
+    .hero{padding-top:48px}
+    .grid{grid-template-columns:1fr}
+    .modal .panel{padding:24px 20px}
+    nav{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;background:var(--bg-2);border-bottom:1px solid var(--line);box-shadow:0 24px 48px #00000080}
+    body.menu-open nav{display:flex}
+    nav a{padding:15px 28px;font-size:15px}
+    .burger{display:inline-flex}
+  }
+  @media (max-width:560px){
+    .soc .arr{display:none}
+  }
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){.reveal{opacity:1;transform:none;transition:none}.track{animation:none}}
+</style>
+<noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+
+<!-- brand icons (official SVGs) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-vk" viewBox="0 0 48 48">
+    <path d="M0 23.04C0 12.1788 0 6.74826 3.37413 3.37413C6.74826 0 12.1788 0 23.04 0H24.96C35.8212 0 41.2517 0 44.6259 3.37413C48 6.74826 48 12.1788 48 23.04V24.96C48 35.8212 48 41.2517 44.6259 44.6259C41.2517 48 35.8212 48 24.96 48H23.04C12.1788 48 6.74826 48 3.37413 44.6259C0 41.2517 0 35.8212 0 24.96V23.04Z" fill="#0077FF"/>
+    <path d="M25.54 34.5801C14.6 34.5801 8.3601 27.0801 8.1001 14.6001H13.5801C13.7601 23.7601 17.8 27.6401 21 28.4401V14.6001H26.1602V22.5001C29.3202 22.1601 32.6398 18.5601 33.7598 14.6001H38.9199C38.0599 19.4801 34.4599 23.0801 31.8999 24.5601C34.4599 25.7601 38.5601 28.9001 40.1201 34.5801H34.4399C33.2199 30.7801 30.1802 27.8401 26.1602 27.4401V34.5801H25.54Z" fill="#fff"/>
+  </symbol>
+  <symbol id="i-rustore" viewBox="0 0 88 88">
+    <path d="m42.2 88c-19.9 0-29.9 0-36.1-6.19-6.19-6.19-6.19-16.1-6.19-36.1l-1.6e-7 -3.52c-8.7e-7 -19.9-1.32e-6 -29.9 6.19-36.1 6.19-6.19 16.1-6.19 36.1-6.19h1e-4l3.52-1.5e-7c19.9-8.7e-7 29.9-1.29e-6 36.1 6.19 6.19 6.19 6.19 16.1 6.19 36.1v3.52c0 19.9 0 29.9-6.19 36.1s-16.1 6.19-36.1 6.19z" fill="#07f"/>
+    <path d="m51.2 16.1c-2.3-0.0226-4.3 1.83-4.3 4.25v5.17l-10.8-2.69c-0.336-0.0838-0.671-0.126-1-0.129-2.3-0.0226-4.3 1.83-4.3 4.25v5.15l-10.7-2.67c-2.69-0.67-5.3 1.36-5.3 4.12v28.7c0 2.44 1.66 4.56 4.03 5.15l17.1 4.26c2.69 0.67 5.3-1.36 5.3-4.12v-28.7c0-1.75-0.857-3.33-2.21-4.3-0.0216-0.0707-0.0167-0.149 0.0273-0.213 0.075-0.109 0.21-0.161 0.336-0.123 2.25 0.68 4.39 2.98 4.61 5.88l0.742 21.9c0.0191 0.734 0.509 1.36 1.2 1.59l6 1.49c2.69 0.67 5.3-1.36 5.3-4.12 0.0708-9.47 0.0504-19.1 0.0528-28.6 0-1.29-0.436-2.28-0.926-3-0.0794-0.12-0.163-0.238-0.252-0.352-0.107-0.136-0.224-0.265-0.344-0.391-0.179-0.188-0.37-0.367-0.576-0.527-0.0014-0.0011-0.0025-0.0028-0.0039-0.0039-0.0848-0.0852-0.109-0.218-0.0391-0.318 0.075-0.109 0.21-0.161 0.336-0.123 2.25 0.68 4.4 2.98 4.61 5.88l0.742 21.9c0.019 0.728 0.504 1.35 1.19 1.57l6.01 1.5c2.69 0.67 5.3-1.36 5.3-4.12v-28.7c0-2.44-1.66-4.56-4.03-5.15l-17.1-4.26c-0.336-0.0838-0.671-0.126-1-0.129z" fill="#fff"/>
+  </symbol>
+  <symbol id="i-ya" viewBox="0 0 44.2377 44.2">
+    <mask id="yaIcMask" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="45" height="45"><path d="M44.2377 0H0V44.2H44.2377V0Z" fill="white"/></mask>
+    <g mask="url(#yaIcMask)">
+      <path d="M10.7068 8.32803H33.3113V35.6909H10.7068V8.32803Z" fill="#fff"/>
+      <path d="M22.1377 -0.113129C9.9186 -0.113129 0 9.76775 0 21.9114C0 34.0928 9.9186 43.936 22.1377 43.936C34.3191 43.936 44.2377 34.0928 44.2377 21.9114C44.2377 9.76775 34.3191 -0.113129 22.1377 -0.113129ZM25.0039 34.998V12.3323H22.9674C19.2338 12.3323 17.2727 14.2179 17.2727 17.0087C17.2727 20.1766 18.6304 21.6474 21.4212 23.5331L23.7217 25.0794L17.0841 34.998H12.1437L18.1024 26.1353C14.6705 23.684 12.7471 21.308 12.7471 17.2727C12.7471 12.2191 16.2544 8.7872 22.9297 8.7872H29.5672V34.998H25.0039Z" fill="#FC3F1D"/>
+    </g>
+  </symbol>
+</svg>
+
+<div class="glow"><i></i><i></i></div>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top"><img src="assets/dev_logo.svg" alt="QuorixGames"></a>
+    <nav>
+      <a href="#about" data-i18n="nav_about">Обо мне</a>
+      <a href="#games" data-i18n="nav_games">Игры</a>
+      <a href="#contact" data-i18n="nav_contacts">Контакты</a>
+    </nav>
+    <div class="bar-right">
+      <button class="lang" id="langBtn" aria-label="Switch language">EN</button>
+      <button class="burger" id="burgerBtn" aria-label="Menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="wrap">
+      <span class="eyebrow"><span class="pulse"></span><span data-i18n="hero_eyebrow">соло-разработчик · в геймдеве с 2011</span></span>
+      <h1><span data-i18n="hero_title_a">Игры, которые помещаются в карман — и </span><span class="grad" data-i18n="hero_title_b">во вкладку браузера</span></h1>
+      <p data-i18n="hero_sub">QuorixGames — это я, Кирилл: соло-разработчик на Godot. Четыре выпущенные игры, каждая — от идеи до релиза в одиночку.</p>
+      <div class="actions">
+        <a class="btn primary" href="#games" data-i18n="hero_play">Играть</a>
+        <a class="btn ghost" href="#about" data-i18n="hero_about">Обо мне</a>
+      </div>
+    </div>
+    <div class="ticker">
+      <div class="track">
+        <div class="set">
+          <span class="ti"><b>Десерты в Ряд</b><i class="star">✦</i></span>
+          <span class="ti"><b>Unpuzzle Gallery</b><i class="star">✦</i></span>
+          <span class="ti"><b>2048 3D</b><i class="star">✦</i></span>
+          <span class="ti"><b>Emoji Memory</b><i class="star">✦</i></span>
+          <span class="ti"><b>Десерты в Ряд</b><i class="star">✦</i></span>
+          <span class="ti"><b>Unpuzzle Gallery</b><i class="star">✦</i></span>
+          <span class="ti"><b>2048 3D</b><i class="star">✦</i></span>
+          <span class="ti"><b>Emoji Memory</b><i class="star">✦</i></span>
+          <span class="ti"><b>Десерты в Ряд</b><i class="star">✦</i></span>
+          <span class="ti"><b>Unpuzzle Gallery</b><i class="star">✦</i></span>
+          <span class="ti"><b>2048 3D</b><i class="star">✦</i></span>
+          <span class="ti"><b>Emoji Memory</b><i class="star">✦</i></span>
+        </div>
+        <div class="set">
+          <span class="ti"><b>Десерты в Ряд</b><i class="star">✦</i></span>
+          <span class="ti"><b>Unpuzzle Gallery</b><i class="star">✦</i></span>
+          <span class="ti"><b>2048 3D</b><i class="star">✦</i></span>
+          <span class="ti"><b>Emoji Memory</b><i class="star">✦</i></span>
+          <span class="ti"><b>Десерты в Ряд</b><i class="star">✦</i></span>
+          <span class="ti"><b>Unpuzzle Gallery</b><i class="star">✦</i></span>
+          <span class="ti"><b>2048 3D</b><i class="star">✦</i></span>
+          <span class="ti"><b>Emoji Memory</b><i class="star">✦</i></span>
+          <span class="ti"><b>Десерты в Ряд</b><i class="star">✦</i></span>
+          <span class="ti"><b>Unpuzzle Gallery</b><i class="star">✦</i></span>
+          <span class="ti"><b>2048 3D</b><i class="star">✦</i></span>
+          <span class="ti"><b>Emoji Memory</b><i class="star">✦</i></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABOUT -->
+  <section id="about">
+    <div class="wrap">
+      <div class="sec-tag reveal" data-i18n="about_tag">01 · Коротко о себе</div>
+      <div class="about">
+        <div class="reveal">
+          <p data-i18n="about_p1">Я делаю игры с 2011 года. Начинал с простых прототипов и модификаций к играм, которые мне нравились, — так и увлёкся программированием.</p>
+          <p data-i18n="about_p2">В 2018-м познакомился с Unity, а в 2019-м выпустил первую игру на Google Play. Сейчас её уже нигде нет, но тот релиз научил всему циклу: от идеи до релиза.</p>
+          <p data-i18n="about_p3">Сейчас мой основной движок — Godot. Делаю мобильные и браузерные игры, портирую их на Android и веб; в планах освоить чистый JS, а в будущем — более крупные проекты для ПК. Все игры делаю в одиночку: люблю создавать с нуля, от первой строчки кода до релиза.</p>
+        </div>
+        <div class="stats reveal">
+          <div class="stat"><div class="n">4</div><div class="l" data-i18n="stat_games">выпущенные игры</div></div>
+          <div class="stat"><div class="n">2</div><div class="l" data-i18n="stat_platforms">платформы: Android и Web</div></div>
+          <div class="stat"><div class="n">15</div><div class="l" data-i18n="stat_years">лет в разработке</div></div>
+          <div class="stat"><div class="n">∞</div><div class="l" data-i18n="stat_ideas">идей в заметках</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAMES -->
+  <section id="games">
+    <div class="wrap">
+      <div class="sec-tag reveal" data-i18n="games_tag">02 · Мои игры</div>
+      <p class="sub reveal" data-i18n="games_sub">Играй прямо в браузере или скачай на Android по ссылкам ниже.</p>
+      <div class="grid">
+
+        <article class="card reveal">
+          <div class="poster"><img src="assets/covers/pastry.jpg" alt="Десерты в Ряд"><span class="tag" data-i18n="g1_genre">Головоломка · Match-3</span></div>
+          <div class="body">
+            <h3 data-i18n="g1_title">Десерты в Ряд</h3>
+            <span class="meta">Godot</span>
+            <p data-i18n="g1_desc">Новый взгляд на классический match-3: вместо обмена соседних предметов ты двигаешь целые ряды и столбцы. Планируй ходы, собирай комбинации и проходи всё более хитрые уровни.</p>
+            <div class="links">
+              <a class="chip fill" href="https://playgama.com/game/pastry-shift-match3-with-a-twist" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none"/></svg>Playgama</a>
+              <a class="chip" href="https://www.rustore.ru/catalog/app/com.kirillv.sweetshuffle" target="_blank" rel="noopener"><svg><use href="#i-rustore"/></svg>RuStore</a>
+              <a class="chip" href="https://yandex.ru/games/app/deserty-v-riad-481414" target="_blank" rel="noopener"><svg><use href="#i-ya"/></svg>Яндекс Игры</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="poster"><img src="assets/covers/unpuzzle.jpg" alt="Unpuzzle Gallery: Tap Arrows"><span class="tag" data-i18n="g2_genre">Головоломка</span></div>
+          <div class="body">
+            <h3 data-i18n="g2_title">Unpuzzle Gallery: Tap Arrows</h3>
+            <span class="meta">Godot</span>
+            <p data-i18n="g2_desc">Убери все стрелки и открой спрятанную картинку. Плитки лежат по силуэту изображения, и поле принимает его форму — каждая картинка уникальна. Собери целую галерею: головоломка на логику и пространственное мышление.</p>
+            <div class="links">
+              <a class="chip fill" href="https://playgama.com/game/unpuzzle-open-the-picture" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none"/></svg>Playgama</a>
+              <a class="chip" href="https://www.rustore.ru/catalog/app/com.kirillV.unpuzzle" target="_blank" rel="noopener"><svg><use href="#i-rustore"/></svg>RuStore</a>
+              <a class="chip" href="https://yandex.ru/games/app/strelki-golovolomka-s-plitkami-i-tainami-448218" target="_blank" rel="noopener"><svg><use href="#i-ya"/></svg>Яндекс Игры</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="poster"><img src="assets/covers/2048.jpg" alt="2048 3D: Merge Blocks"><span class="tag" data-i18n="g3_genre">Головоломка · 2048</span></div>
+          <div class="body">
+            <h3 data-i18n="g3_title">2048 3D: Merge Blocks</h3>
+            <span class="meta">Godot</span>
+            <p data-i18n="g3_desc">Знакомый 2048, но с настоящей физикой: кубики не скользят по сетке, а падают, сталкиваются и наваливаются друг на друга — партия каждый раз живёт своей жизнью. Соединяй одинаковые блоки и ставь рекорды в уровнях или бесконечном режиме.</p>
+            <div class="links">
+              <a class="chip fill" href="https://playgama.com/game/2048-3d-merge-cubes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none"/></svg>Playgama</a>
+              <a class="chip" href="https://www.rustore.ru/catalog/app/com.kirillV.blocks2048" target="_blank" rel="noopener"><svg><use href="#i-rustore"/></svg>RuStore</a>
+              <a class="chip" href="https://yandex.ru/games/app/2048-3d-soediniai-kuby-219696" target="_blank" rel="noopener"><svg><use href="#i-ya"/></svg>Яндекс Игры</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="card reveal">
+          <div class="poster"><img src="assets/covers/emoji.jpg" alt="Emoji Memory: Find a Pair"><span class="tag" data-i18n="g4_genre">Головоломка · память</span></div>
+          <div class="body">
+            <h3 data-i18n="g4_title">Emoji Memory: Find a Pair</h3>
+            <span class="meta">Godot</span>
+            <p data-i18n="g4_desc">Ищи скрытые пары карточек и улучшай память. Проходи уровни и бей рекорды в режимах на время и на число ходов.</p>
+            <div class="links">
+              <a class="chip fill" href="https://playgama.com/game/emoji-find-a-pair" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l6 3.5-6 3.5z" fill="currentColor" stroke="none"/></svg>Playgama</a>
+            </div>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT -->
+  <section id="contact">
+    <div class="wrap">
+      <div class="contact reveal">
+        <div>
+          <div class="sec-tag" data-i18n="cont_tag">03 · Напиши мне</div>
+          <p class="sub2" data-i18n="cont_sub">Есть вопросы или предложения? Пиши на почту.</p>
+          <div class="mailrow">
+            <span class="mail" id="email">quorixgames@yandex.ru</span>
+            <button class="copy" id="copyBtn" data-i18n="cont_copy">Скопировать</button>
+          </div>
+        </div>
+        <div class="socials">
+          <a class="soc" href="https://vk.ru/quorixgames" target="_blank" rel="noopener">
+            <svg class="ic"><use href="#i-vk"/></svg>
+            <span class="vk-txt" data-i18n="cont_vk">Следи за новостями и обсуждай мои игры в группе ВК</span>
+          </a>
+          <a class="soc" href="https://www.rustore.ru/catalog/developer/v6i6y1nn" target="_blank" rel="noopener">
+            <svg class="ic"><use href="#i-rustore"/></svg>
+            RuStore <span class="arr" data-i18n="soc_dev">страница разработчика</span>
+          </a>
+          <a class="soc" href="https://yandex.ru/games/developer/144853" target="_blank" rel="noopener">
+            <svg class="ic"><use href="#i-ya"/></svg>
+            <span data-i18n="soc_ya">Яндекс Игры</span> <span class="arr" data-i18n="soc_dev">страница разработчика</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <img class="flogo" src="assets/dev_logo.svg" alt="QuorixGames">
+    <p data-i18n="footer_text">© 2026 QuorixGames. Все игры — собственность разработчика.</p>
+    <button id="openPrivacy" data-i18n="footer_privacy">Политика конфиденциальности</button>
+  </div>
+</footer>
+
+<!-- privacy modal -->
+<div class="modal" id="privacyModal" role="dialog" aria-modal="true">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <button class="close" data-close aria-label="Close">×</button>
+    <h3 data-i18n="priv_title">Политика конфиденциальности</h3>
+    <h4 data-i18n="priv_h1">1. Общие положения</h4>
+    <p data-i18n="priv_p1">Разработчик не собирает и не хранит персональные данные пользователей. Сайт статический: на нём нет cookies и аналитических трекеров. Данные, которые ты добровольно отправляешь по почте (адрес и текст), я использую только чтобы ответить, и не передаю третьим лицам.</p>
+    <h4 data-i18n="priv_h2">2. Игры и сторонние сервисы</h4>
+    <p data-i18n="priv_p2a">Игры могут использовать сторонние сервисы:</p>
+    <ul>
+      <li data-i18n="priv_p2b">в мобильных версиях — аналитику (AppMetrica), рекламу (Yandex Ads, Google Ads, VK Ads/MyTarget) и покупки через плагин RuStore Pay SDK;</li>
+      <li data-i18n="priv_p2c">в веб-версиях — SDK площадок размещения (Playgama, Яндекс Игры); на Яндекс Играх дополнительно аналитика Яндекс Метрика, а покупки проходят через собственные платёжные SDK площадок.</li>
+    </ul>
+    <p data-i18n="priv_p2d">Данные, которые обрабатывают эти сервисы, регулируются их собственными политиками конфиденциальности; разработчик ими не управляет.</p>
+    <h4 data-i18n="priv_h3">3. Возрастная маркировка</h4>
+    <p data-i18n="priv_p3">Каждая площадка может устанавливать собственные требования к возрастной маркировке. Маркировка в таком случае указана на странице с игрой.</p>
+    <h4 data-i18n="priv_h4">4. Ссылки</h4>
+    <p data-i18n="priv_p4">На сайте есть ссылки на внешние ресурсы (RuStore, Playgama, Яндекс Игры, ВК). За их содержимое и политики конфиденциальности отвечают их владельцы.</p>
+    <h4 data-i18n="priv_h5">5. Изменения</h4>
+    <p data-i18n="priv_p5">Политика может обновляться. Актуальная версия всегда на этой странице.</p>
+    <h4 data-i18n="priv_h6">6. Вопросы</h4>
+    <p data-i18n="priv_p6">По любым вопросам о конфиденциальности: quorixgames@yandex.ru.</p>
+  </div>
+</div>
+
+<script>
+const I18N = {
+  ru: {
+    nav_about:"Обо мне", nav_games:"Игры", nav_contacts:"Контакты",
+    hero_eyebrow:"соло-разработчик · в геймдеве с 2011",
+    hero_title_a:"Игры, которые помещаются в карман — и ", hero_title_b:"во вкладку браузера",
+    hero_sub:"QuorixGames — это я, Кирилл: соло-разработчик на Godot. Четыре выпущенные игры, каждая — от идеи до релиза в одиночку.",
+    hero_play:"Играть", hero_about:"Обо мне",
+    about_tag:"01 · Коротко о себе",
+    about_p1:"Я делаю игры с 2011 года. Начинал с простых прототипов и модификаций к играм, которые мне нравились, — так и увлёкся программированием.",
+    about_p2:"В 2018-м познакомился с Unity, а в 2019-м выпустил первую игру на Google Play. Сейчас её уже нигде нет, но тот релиз научил всему циклу: от идеи до релиза.",
+    about_p3:"Сейчас мой основной движок — Godot. Делаю мобильные и браузерные игры, портирую их на Android и веб; в планах освоить чистый JS, а в будущем — более крупные проекты для ПК. Все игры делаю в одиночку: люблю создавать с нуля, от первой строчки кода до релиза.",
+    stat_games:"выпущенные игры", stat_platforms:"платформы: Android и Web", stat_years:"лет в разработке", stat_ideas:"идей в заметках",
+    games_tag:"02 · Мои игры", games_sub:"Играй прямо в браузере или скачай на Android по ссылкам ниже.",
+    g1_genre:"Головоломка · Match-3", g1_title:"Десерты в Ряд",
+    g1_desc:"Новый взгляд на классический match-3: вместо обмена соседних предметов ты двигаешь целые ряды и столбцы. Планируй ходы, собирай комбинации и проходи всё более хитрые уровни.",
+    g2_genre:"Головоломка", g2_title:"Unpuzzle Gallery: Tap Arrows",
+    g2_desc:"Убери все стрелки и открой спрятанную картинку. Плитки лежат по силуэту изображения, и поле принимает его форму — каждая картинка уникальна. Собери целую галерею: головоломка на логику и пространственное мышление.",
+    g3_genre:"Головоломка · 2048", g3_title:"2048 3D: Merge Blocks",
+    g3_desc:"Знакомый 2048, но с настоящей физикой: кубики не скользят по сетке, а падают, сталкиваются и наваливаются друг на друга — партия каждый раз живёт своей жизнью. Соединяй одинаковые блоки и ставь рекорды в уровнях или бесконечном режиме.",
+    g4_genre:"Головоломка · память", g4_title:"Emoji Memory: Find a Pair",
+    g4_desc:"Ищи скрытые пары карточек и улучшай память. Проходи уровни и бей рекорды в режимах на время и на число ходов.",
+    cont_tag:"03 · Напиши мне", cont_sub:"Есть вопросы или предложения? Пиши на почту.",
+    cont_copy:"Скопировать", cont_copied:"Скопировано!",
+    cont_vk:"Следи за новостями и обсуждай мои игры в группе ВК", soc_dev:"страница разработчика", soc_ya:"Яндекс Игры",
+    footer_text:"© 2026 QuorixGames. Все игры — собственность разработчика.", footer_privacy:"Политика конфиденциальности",
+    priv_title:"Политика конфиденциальности",
+    priv_h1:"1. Общие положения", priv_p1:"Разработчик не собирает и не хранит персональные данные пользователей. Сайт статический: на нём нет cookies и аналитических трекеров. Данные, которые ты добровольно отправляешь по почте (адрес и текст), я использую только чтобы ответить, и не передаю третьим лицам.",
+    priv_h2:"2. Игры и сторонние сервисы", priv_p2a:"Игры могут использовать сторонние сервисы:",
+    priv_p2b:"в мобильных версиях — аналитику (AppMetrica), рекламу (Yandex Ads, Google Ads, VK Ads/MyTarget) и покупки через плагин RuStore Pay SDK;",
+    priv_p2c:"в веб-версиях — SDK площадок размещения (Playgama, Яндекс Игры); на Яндекс Играх дополнительно аналитика Яндекс Метрика, а покупки проходят через собственные платёжные SDK площадок.",
+    priv_p2d:"Данные, которые обрабатывают эти сервисы, регулируются их собственными политиками конфиденциальности; разработчик ими не управляет.",
+    priv_h3:"3. Возрастная маркировка", priv_p3:"Каждая площадка может устанавливать собственные требования к возрастной маркировке. Маркировка в таком случае указана на странице с игрой.",
+    priv_h4:"4. Ссылки", priv_p4:"На сайте есть ссылки на внешние ресурсы (RuStore, Playgama, Яндекс Игры, ВК). За их содержимое и политики конфиденциальности отвечают их владельцы.",
+    priv_h5:"5. Изменения", priv_p5:"Политика может обновляться. Актуальная версия всегда на этой странице.",
+    priv_h6:"6. Вопросы", priv_p6:"По любым вопросам о конфиденциальности: quorixgames@yandex.ru."
+  },
+  en: {
+    nav_about:"About", nav_games:"Games", nav_contacts:"Contacts",
+    hero_eyebrow:"solo developer · in gamedev since 2011",
+    hero_title_a:"Games that fit in your pocket — and in a ", hero_title_b:"browser tab",
+    hero_sub:"QuorixGames is me, Kirill: a solo developer on Godot. Four released games, each one built from idea to release on my own.",
+    hero_play:"Play", hero_about:"About",
+    about_tag:"01 · A few words",
+    about_p1:"I've been making games since 2011. I started with simple prototypes and mods of games I liked — that's how I got into programming.",
+    about_p2:"In 2018 I met Unity, and in 2019 I released my first game on Google Play. It's nowhere to be found now, but that release taught me the whole cycle: from idea to release.",
+    about_p3:"Now my main engine is Godot. I make mobile and browser games and port them to Android and web; I plan to learn plain JS, and eventually bigger projects for PC. I make all games alone: I love creating from scratch, from the first line of code to release.",
+    stat_games:"released games", stat_platforms:"platforms: Android & Web", stat_years:"years in gamedev", stat_ideas:"ideas in notes",
+    games_tag:"02 · My games", games_sub:"Play right in the browser or download for Android — links below.",
+    g1_genre:"Puzzle · Match-3", g1_title:"Pastry Shift: Match-3 with a Twist",
+    g1_desc:"A fresh take on the classic match-3: instead of swapping neighbours you move whole rows and columns. Plan your moves, build combos and clear increasingly tricky levels.",
+    g2_genre:"Puzzle", g2_title:"Unpuzzle Gallery: Tap Arrows",
+    g2_desc:"Clear all the arrows and reveal the hidden picture. The tiles follow the image's silhouette, so the field takes its shape — every picture is unique. Collect the whole gallery: a puzzle for logic and spatial thinking.",
+    g3_genre:"Puzzle · 2048", g3_title:"2048 3D: Merge Blocks",
+    g3_desc:"The familiar 2048, but with real physics: cubes don't slide on a grid, they fall, collide and pile up — every match plays out differently. Merge matching blocks and set records in levels or endless mode.",
+    g4_genre:"Puzzle · Memory", g4_title:"Emoji Memory: Find a Pair",
+    g4_desc:"Find hidden pairs of cards and train your memory. Clear levels and chase records in time and move-count modes.",
+    cont_tag:"03 · Write to me", cont_sub:"Questions or suggestions? Write by email.",
+    cont_copy:"Copy", cont_copied:"Copied!",
+    cont_vk:"Follow the news and discuss my games in our VK group", soc_dev:"developer page", soc_ya:"Yandex Games",
+    footer_text:"© 2026 QuorixGames. All games are the property of the developer.", footer_privacy:"Privacy Policy",
+    priv_title:"Privacy Policy",
+    priv_h1:"1. General", priv_p1:"The developer does not collect or store users' personal data. The site is static: it has no cookies or analytics trackers. Data you voluntarily send by email (address and text) is used only to reply to you and is not shared with third parties.",
+    priv_h2:"2. Games & third-party services", priv_p2a:"The games may use third-party services:",
+    priv_p2b:"in mobile versions — analytics (AppMetrica), ads (Yandex Ads, Google Ads, VK Ads/MyTarget) and purchases via the RuStore Pay SDK plugin;",
+    priv_p2c:"in web versions — the SDKs of the hosting platforms (Playgama, Yandex Games); on Yandex Games additionally Yandex Metrica analytics, and purchases go through the platforms' own payment SDKs.",
+    priv_p2d:"Data processed by these services is governed by their own privacy policies; the developer does not control them.",
+    priv_h3:"3. Age rating", priv_p3:"Each platform may set its own age-rating requirements. The rating is shown on the game's page.",
+    priv_h4:"4. Links", priv_p4:"The site links to external resources (RuStore, Playgama, Yandex Games, VK). Their content and privacy policies are the responsibility of their owners.",
+    priv_h5:"5. Changes", priv_p5:"This policy may be updated. The current version is always on this page.",
+    priv_h6:"6. Questions", priv_p6:"For any privacy questions: quorixgames@yandex.ru."
+  }
+};
+
+let lang = "ru";
+const langBtn = document.getElementById("langBtn");
+const copyBtn = document.getElementById("copyBtn");
+
+function applyLang(l){
+  lang = l;
+  document.documentElement.lang = l;
+  document.querySelectorAll("[data-i18n]").forEach(el=>{
+    const k = el.getAttribute("data-i18n");
+    if(I18N[l][k] !== undefined) el.textContent = I18N[l][k];
+  });
+  langBtn.textContent = l === "ru" ? "EN" : "RU";
+  copyBtn.textContent = I18N[l].cont_copy;
+}
+langBtn.addEventListener("click", ()=> applyLang(lang === "ru" ? "en" : "ru"));
+
+function copyText(t){
+  if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t);
+  return new Promise((res, rej)=>{
+    const ta = document.createElement("textarea");
+    ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    let ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){}
+    ta.remove();
+    ok ? res() : rej();
+  });
+}
+copyBtn.addEventListener("click", ()=>{
+  const email = document.getElementById("email").textContent.trim();
+  const done = ()=>{ copyBtn.textContent = I18N[lang].cont_copied; setTimeout(()=>{ copyBtn.textContent = I18N[lang].cont_copy; }, 1600); };
+  copyText(email).then(done).catch(()=>{
+    const mail = document.getElementById("email");
+    const r = document.createRange(); r.selectNodeContents(mail);
+    const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+  });
+});
+
+const modal = document.getElementById("privacyModal");
+document.getElementById("openPrivacy").addEventListener("click", ()=> modal.classList.add("open"));
+modal.querySelectorAll("[data-close]").forEach(el=> el.addEventListener("click", ()=> modal.classList.remove("open")));
+// burger menu
+const burger = document.getElementById("burgerBtn");
+function closeMenu(){ document.body.classList.remove("menu-open"); burger.setAttribute("aria-expanded","false"); }
+burger.addEventListener("click", ()=>{
+  const open = document.body.classList.toggle("menu-open");
+  burger.setAttribute("aria-expanded", open);
+});
+document.querySelectorAll("nav a").forEach(a=> a.addEventListener("click", closeMenu));
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ modal.classList.remove("open"); closeMenu(); } });
+
+const rev = new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add("in"); rev.unobserve(e.target); } }); },{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=> rev.observe(el));
+</script>
+
+</body>
+</html>
